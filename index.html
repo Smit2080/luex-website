@@ -3,1746 +3,506 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LUEX - Discover Luxury</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<title>LUEX - Luxury E-Commerce</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #ffffff; overflow-x: hidden; }
+h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; font-family: 'Inter', sans-serif; }
+input, select { font-family: 'Inter', sans-serif; }
 
-:root {
-  --black: #0a0a0a;
-  --gold: #d4af37;
-  --white: #ffffff;
-  --dark-gray: #1a1a1a;
-  --glass-bg: rgba(255,255,255,0.05);
-  --glass-border: rgba(255,255,255,0.1);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: 'Inter', sans-serif;
-  background: var(--black);
-  color: var(--white);
-  overflow-x: hidden;
-  cursor: none;
-}
-
-h1, h2, h3, h4 {
-  font-family: 'Playfair Display', serif;
-}
-
-
-/* Custom Cursor */
-.custom-cursor {
-  position: fixed;
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 99999;
-  transition: transform 0.15s ease, background 0.3s ease, width 0.3s ease, height 0.3s ease;
-  transform: translate(-50%, -50%);
-  mix-blend-mode: difference;
-}
-
-.custom-cursor.hover {
-  width: 60px;
-  height: 60px;
-  background: rgba(212, 175, 55, 0.2);
-  border-color: var(--gold);
-}
-
-.cursor-dot {
-  position: fixed;
-  width: 8px;
-  height: 8px;
-  background: var(--gold);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 99999;
-  transform: translate(-50%, -50%);
-}
-
-/* Progress Bar */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
-  z-index: 10000;
-  width: 0%;
-  transition: width 0.1s linear;
-}
-
+/* Scroll Progress */
+#scroll-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #d4af37, #f0d060); z-index: 10000; width: 0%; transition: width 0.1s; }
 
 /* Intro Animation */
-.intro-screen {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--black);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-
-.intro-text {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(4rem, 12vw, 10rem);
-  font-weight: 900;
-  letter-spacing: 0.3em;
-  display: flex;
-  overflow: hidden;
-}
-
-.intro-letter {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(100px);
-  background: linear-gradient(135deg, var(--gold), #fff, var(--gold));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: blur(10px);
-}
-
-.intro-particles {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.intro-particle {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: var(--gold);
-  border-radius: 50%;
-  opacity: 0;
-}
-
-.ripple-container {
-  position: absolute;
-  width: 400px;
-  height: 400px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ripple {
-  position: absolute;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: 50%;
-  width: 100px;
-  height: 100px;
-  opacity: 0;
-}
-
+#intro { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; z-index: 9999; }
+#intro .letter { font-family: 'Playfair Display', serif; font-size: 6rem; font-weight: 700; background: linear-gradient(135deg, #d4af37, #f0d060, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; opacity: 0; display: inline-block; }
 
 /* Navigation */
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 1.5rem 4rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: 1000;
-  transition: all 0.4s ease;
-}
-
-.navbar.scrolled {
-  background: rgba(10, 10, 10, 0.8);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--glass-border);
-  padding: 1rem 4rem;
-}
-
-.nav-logo {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.8rem;
-  font-weight: 900;
-  background: linear-gradient(135deg, var(--gold), #fff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: 0.2em;
-}
-
-.nav-links {
-  display: flex;
-  gap: 3rem;
-  list-style: none;
-}
-
-.nav-links a {
-  color: var(--white);
-  text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  position: relative;
-  transition: color 0.3s ease;
-}
-
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  bottom: -5px;
-  left: 50%;
-  width: 0;
-  height: 1px;
-  background: var(--gold);
-  transition: all 0.3s ease;
-  transform: translateX(-50%);
-}
-
-.nav-links a:hover::after {
-  width: 100%;
-}
-
-.nav-links a:hover {
-  color: var(--gold);
-}
-
-
-.nav-cart {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.cart-icon {
-  width: 24px;
-  height: 24px;
-  stroke: var(--white);
-  fill: none;
-  transition: stroke 0.3s ease;
-}
-
-.cart-badge {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 18px;
-  height: 18px;
-  background: var(--gold);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--black);
-  transform: scale(0);
-  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-.cart-badge.show {
-  transform: scale(1);
-}
-
-.cart-badge.bounce {
-  animation: badgeBounce 0.5s ease;
-}
-
-@keyframes badgeBounce {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.4); }
-}
-
-/* Hamburger */
-.hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 6px;
-  cursor: pointer;
-  z-index: 1001;
-}
-
-.hamburger span {
-  width: 25px;
-  height: 2px;
-  background: var(--white);
-  transition: all 0.3s ease;
-}
-
-@media (max-width: 768px) {
-  .nav-links { display: none; }
-  .hamburger { display: flex; }
-  .navbar { padding: 1.5rem 2rem; }
-}
-
-
-/* Hero Section */
-.hero {
-  position: relative;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.hero-bg {
-  position: absolute;
-  width: 100%;
-  height: 120%;
-  top: -10%;
-  background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 70%);
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  max-width: 900px;
-  padding: 0 2rem;
-}
-
-.hero-headline {
-  font-size: clamp(3rem, 8vw, 6rem);
-  font-weight: 900;
-  line-height: 1.1;
-  margin-bottom: 1.5rem;
-  background: linear-gradient(135deg, var(--white), var(--gold), var(--white));
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradientShift 4s ease infinite;
-}
-
-@keyframes gradientShift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.hero-subtitle {
-  font-size: 1.2rem;
-  color: rgba(255,255,255,0.7);
-  margin-bottom: 2.5rem;
-  font-weight: 300;
-  letter-spacing: 0.05em;
-}
-
-.hero-cta {
-  display: inline-block;
-  padding: 1rem 3rem;
-  border: 1px solid var(--gold);
-  color: var(--gold);
-  text-decoration: none;
-  font-size: 0.9rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  position: relative;
-  overflow: hidden;
-  transition: color 0.4s ease;
-}
-
-.hero-cta::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: var(--gold);
-  transition: left 0.4s ease;
-  z-index: -1;
-}
-
-.hero-cta:hover {
-  color: var(--black);
-}
-
-.hero-cta:hover::before {
-  left: 0;
-}
-
-
-/* Floating Cards in Hero */
-.floating-cards {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-}
-
-.floating-card {
-  position: absolute;
-  width: 200px;
-  height: 260px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Playfair Display', serif;
-  font-size: 1rem;
-  color: rgba(255,255,255,0.5);
-  transform-style: preserve-3d;
-  transition: transform 0.1s ease;
-}
-
-.floating-card:nth-child(1) { top: 15%; left: 5%; }
-.floating-card:nth-child(2) { top: 60%; left: 8%; }
-.floating-card:nth-child(3) { top: 20%; right: 5%; }
-.floating-card:nth-child(4) { top: 65%; right: 8%; }
-
-/* Scroll Indicator */
-.scroll-indicator {
-  position: absolute;
-  bottom: 3rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  animation: scrollBounce 2s ease infinite;
-}
-
-.scroll-indicator span {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.5);
-}
-
-.scroll-arrow {
-  width: 20px;
-  height: 20px;
-  border-right: 1px solid var(--gold);
-  border-bottom: 1px solid var(--gold);
-  transform: rotate(45deg);
-}
-
-@keyframes scrollBounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(10px); }
-}
-
-/* Glass overlays in hero */
-.glass-orb {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(212,175,55,0.1), transparent);
-  filter: blur(40px);
-  pointer-events: none;
-}
-
-.glass-orb-1 { width: 300px; height: 300px; top: 20%; left: 10%; }
-.glass-orb-2 { width: 200px; height: 200px; bottom: 20%; right: 15%; }
-
-
-/* Products Section */
-.products-section {
-  padding: 8rem 4rem;
-  position: relative;
-}
-
-.section-title {
-  text-align: center;
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  margin-bottom: 1rem;
-  opacity: 0;
-  transform: translateY(50px);
-}
-
-.section-subtitle {
-  text-align: center;
-  color: rgba(255,255,255,0.5);
-  font-size: 1rem;
-  margin-bottom: 5rem;
-  letter-spacing: 0.1em;
-  opacity: 0;
-  transform: translateY(30px);
-}
-
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 3rem;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.product-card {
-  position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  padding: 2rem;
-  transform-style: preserve-3d;
-  transition: transform 0.1s ease, box-shadow 0.3s ease;
-  opacity: 0;
-  transform: translateY(60px);
-  overflow: hidden;
-}
-
-.product-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(212,175,55,0.1), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-  border-radius: 20px;
-}
-
-.product-card:hover::before {
-  opacity: 1;
-}
-
-.product-card:hover {
-  box-shadow: 0 0 40px rgba(212,175,55,0.15), 0 20px 60px rgba(0,0,0,0.3);
-}
-
-.product-image {
-  width: 100%;
-  height: 250px;
-  background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
-  border-radius: 12px;
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.product-image-icon {
-  font-size: 3rem;
-  opacity: 0.5;
-}
-
-.product-image .skeleton {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
-  animation: skeleton 1.5s infinite;
-}
-
-@keyframes skeleton {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-
-.product-name {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.4rem;
-  margin-bottom: 0.3rem;
-}
-
-.product-category {
-  font-size: 0.8rem;
-  color: rgba(255,255,255,0.4);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  margin-bottom: 1rem;
-}
-
-.product-price {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--gold);
-  margin-bottom: 1.5rem;
-  display: inline-block;
-  transition: transform 0.3s ease;
-}
-
-.product-card:hover .product-price {
-  transform: rotateX(360deg);
-}
-
-.add-to-cart {
-  width: 100%;
-  padding: 1rem;
-  border: 1px solid var(--gold);
-  background: transparent;
-  color: var(--gold);
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  border-radius: 8px;
-  transition: all 0.4s ease;
-}
-
-.add-to-cart::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  background: var(--gold);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.6s ease, height 0.6s ease;
-  z-index: -1;
-}
-
-.add-to-cart:hover {
-  color: var(--black);
-  border-color: var(--gold);
-}
-
-.add-to-cart:hover::before {
-  width: 400px;
-  height: 400px;
-}
-
-.add-to-cart.added {
-  background: var(--gold);
-  color: var(--black);
-  border-color: var(--gold);
-}
-
-/* Ripple effect on button click */
-.ripple-effect {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.4);
-  transform: scale(0);
-  animation: ripple 0.6s ease-out;
-  pointer-events: none;
-}
-
-@keyframes ripple {
-  to {
-    transform: scale(4);
-    opacity: 0;
-  }
-}
-
-
-/* Parallax Section */
-.parallax-section {
-  position: relative;
-  height: 60vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  margin: 4rem 0;
-}
-
-.parallax-text {
-  font-size: clamp(2rem, 6vw, 5rem);
-  font-family: 'Playfair Display', serif;
-  text-align: center;
-  opacity: 0.8;
-  z-index: 2;
-}
-
-.parallax-text .char {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(50px) rotateX(90deg);
-}
-
-.parallax-bg-element {
-  position: absolute;
-  font-size: 15rem;
-  font-family: 'Playfair Display', serif;
-  font-weight: 900;
-  color: rgba(212,175,55,0.03);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* Clip Path Section Reveal */
-.reveal-section {
-  position: relative;
-  padding: 8rem 4rem;
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 1s cubic-bezier(0.77, 0, 0.175, 1);
-}
-
-.reveal-section.revealed {
-  clip-path: inset(0 0 0 0);
-}
-
+#navbar { position: fixed; top: 0; left: 0; width: 100%; padding: 1.2rem 3rem; display: flex; align-items: center; justify-content: space-between; z-index: 1000; transition: background 0.3s, box-shadow 0.3s; }
+#navbar.scrolled { background: rgba(10,10,10,0.95); box-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+.nav-logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, #d4af37, #f0d060); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 4px; }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { font-size: 0.9rem; font-weight: 400; color: #a0a0a0; transition: color 0.3s; letter-spacing: 0.5px; }
+.nav-links a:hover, .nav-links a.active { color: #d4af37; }
+.cart-link { position: relative; }
+.cart-badge { position: absolute; top: -8px; right: -12px; background: #d4af37; color: #000; font-size: 0.65rem; font-weight: 600; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+</style>
+
+<style>
+/* Pages */
+.page { display: none; opacity: 0; transition: opacity 0.4s ease; min-height: 100vh; padding-top: 80px; }
+.page.active { display: block; opacity: 1; }
+
+/* Home Hero */
+.hero { height: calc(100vh - 80px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; position: relative; }
+.hero h1 { font-size: 4rem; font-weight: 700; background: linear-gradient(135deg, #d4af37, #f0d060, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem; }
+.hero p { color: #a0a0a0; font-size: 1.1rem; max-width: 500px; margin-bottom: 2.5rem; line-height: 1.7; }
+.btn-primary { background: linear-gradient(135deg, #d4af37, #b8960c); color: #000; padding: 1rem 2.5rem; border-radius: 4px; font-weight: 600; font-size: 0.9rem; letter-spacing: 1px; transition: transform 0.3s, box-shadow 0.3s; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212,175,55,0.3); }
+.scroll-indicator { position: absolute; bottom: 2rem; animation: bounce 2s infinite; color: #a0a0a0; font-size: 1.5rem; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+
+/* Featured Section */
+.featured { padding: 4rem 3rem; }
+.featured h2 { text-align: center; font-size: 2rem; margin-bottom: 0.5rem; }
+.featured .subtitle { text-align: center; color: #a0a0a0; margin-bottom: 3rem; font-size: 0.95rem; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+.product-card { background: #141414; border: 1px solid #222; border-radius: 12px; padding: 2rem; transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
+.product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+.product-card .emoji { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+.product-card .category-tag { display: inline-block; background: rgba(212,175,55,0.1); color: #d4af37; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; margin-bottom: 0.75rem; }
+.product-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+.product-card .price { color: #d4af37; font-size: 1.3rem; font-weight: 600; margin-bottom: 1.2rem; }
+.btn-add-cart { width: 100%; background: transparent; border: 1px solid #d4af37; color: #d4af37; padding: 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; transition: background 0.3s, color 0.3s; }
+.btn-add-cart:hover { background: #d4af37; color: #000; }
+</style>
+
+<style>
+/* Shop Page */
+.shop-filters { display: flex; gap: 1rem; flex-wrap: wrap; padding: 2rem 3rem; max-width: 1200px; margin: 0 auto; }
+.shop-filters select, .shop-filters input { background: #141414; border: 1px solid #222; color: #fff; padding: 0.7rem 1rem; border-radius: 6px; font-size: 0.85rem; outline: none; transition: border-color 0.3s; }
+.shop-filters select:focus, .shop-filters input:focus { border-color: #d4af37; }
+.shop-page .product-grid { padding: 0 3rem; max-width: 1200px; margin: 0 auto 3rem; }
+
+/* Cart Page */
+.cart-page { padding: 2rem 3rem; max-width: 900px; margin: 0 auto; }
+.cart-page h2 { font-size: 2rem; margin-bottom: 2rem; }
+.cart-empty { text-align: center; padding: 4rem 0; color: #a0a0a0; }
+.cart-empty .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+.cart-item { display: flex; align-items: center; justify-content: space-between; background: #141414; border: 1px solid #222; border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; }
+.cart-item-info { display: flex; align-items: center; gap: 1rem; }
+.cart-item-info .emoji { font-size: 2rem; }
+.cart-item-info h4 { font-size: 1rem; margin-bottom: 0.25rem; }
+.cart-item-info .item-price { color: #d4af37; font-size: 0.9rem; }
+.cart-item-actions { display: flex; align-items: center; gap: 1rem; }
+.qty-btn { width: 32px; height: 32px; background: #222; border: 1px solid #333; color: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: background 0.2s; }
+.qty-btn:hover { background: #333; }
+.qty-value { font-weight: 500; min-width: 20px; text-align: center; }
+.btn-remove { background: transparent; border: 1px solid #444; color: #888; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; transition: border-color 0.3s, color 0.3s; }
+.btn-remove:hover { border-color: #e74c3c; color: #e74c3c; }
+.cart-summary { background: #141414; border: 1px solid #222; border-radius: 10px; padding: 2rem; margin-top: 2rem; }
+.cart-summary .row { display: flex; justify-content: space-between; margin-bottom: 1rem; color: #a0a0a0; }
+.cart-summary .row.total { color: #fff; font-size: 1.2rem; font-weight: 600; border-top: 1px solid #222; padding-top: 1rem; }
+.btn-checkout { width: 100%; margin-top: 1.5rem; }
+
+/* Checkout Page */
+.checkout-page { padding: 2rem 3rem; max-width: 1000px; margin: 0 auto; }
+.checkout-page h2 { font-size: 2rem; margin-bottom: 2rem; }
+.checkout-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; }
+.checkout-form { background: #141414; border: 1px solid #222; border-radius: 10px; padding: 2rem; }
+.checkout-form h3 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+.form-group { margin-bottom: 1.2rem; }
+.form-group label { display: block; font-size: 0.8rem; color: #a0a0a0; margin-bottom: 0.4rem; }
+.form-group input { width: 100%; background: #0a0a0a; border: 1px solid #333; color: #fff; padding: 0.8rem 1rem; border-radius: 6px; font-size: 0.9rem; outline: none; transition: border-color 0.3s; }
+.form-group input:focus { border-color: #d4af37; }
+.order-summary-box { background: #141414; border: 1px solid #222; border-radius: 10px; padding: 2rem; height: fit-content; }
+.order-summary-box h3 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+.btn-pay { width: 100%; background: linear-gradient(135deg, #d4af37, #b8960c); color: #000; padding: 1rem; border-radius: 6px; font-weight: 600; font-size: 0.95rem; margin-top: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-pay:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,175,55,0.3); }
+.success-msg { display: none; text-align: center; padding: 3rem; }
+.success-msg .check { font-size: 4rem; margin-bottom: 1rem; }
+.success-msg h3 { color: #d4af37; margin-bottom: 0.5rem; }
+</style>
+
+<style>
+/* Login Page */
+.login-page { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 80px); }
+.login-box { background: #141414; border: 1px solid #222; border-radius: 12px; padding: 3rem; width: 100%; max-width: 400px; }
+.login-box h2 { text-align: center; margin-bottom: 0.5rem; font-size: 1.8rem; }
+.login-box .sub { text-align: center; color: #a0a0a0; margin-bottom: 2rem; font-size: 0.9rem; }
+.login-box .form-group input { background: #0a0a0a; }
+.btn-signin { width: 100%; background: linear-gradient(135deg, #d4af37, #b8960c); color: #000; padding: 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; transition: transform 0.2s; }
+.btn-signin:hover { transform: translateY(-2px); }
+.login-box .switch-text { text-align: center; margin-top: 1.5rem; color: #a0a0a0; font-size: 0.85rem; }
+.login-box .switch-text a { color: #d4af37; }
 
 /* Footer */
-.footer {
-  position: relative;
-  padding: 6rem 4rem 3rem;
-  background: var(--dark-gray);
-  overflow: hidden;
-}
+footer { background: #0d0d0d; border-top: 1px solid #1a1a1a; padding: 4rem 3rem 2rem; position: relative; }
+footer .wave-separator { position: absolute; top: -30px; left: 0; width: 100%; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 3rem; max-width: 1200px; margin: 0 auto 3rem; }
+.footer-brand .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #d4af37, #f0d060); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 3px; margin-bottom: 1rem; }
+.footer-brand p { color: #666; font-size: 0.85rem; line-height: 1.7; }
+.footer-col h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; color: #fff; letter-spacing: 1px; text-transform: uppercase; }
+.footer-col a { display: block; color: #666; font-size: 0.85rem; margin-bottom: 0.6rem; transition: color 0.3s; }
+.footer-col a:hover { color: #d4af37; }
+.newsletter-form { display: flex; gap: 0.5rem; }
+.newsletter-form input { flex: 1; background: #141414; border: 1px solid #222; color: #fff; padding: 0.7rem 1rem; border-radius: 4px; font-size: 0.85rem; outline: none; }
+.newsletter-form input:focus { border-color: #d4af37; }
+.newsletter-form button { background: #d4af37; color: #000; padding: 0.7rem 1.2rem; border-radius: 4px; font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+.footer-bottom { text-align: center; padding-top: 2rem; border-top: 1px solid #1a1a1a; color: #444; font-size: 0.8rem; }
 
-.footer-wave {
-  position: absolute;
-  top: -2px;
-  left: 0;
-  width: 100%;
-}
-
-.footer-wave svg {
-  width: 100%;
-  height: 80px;
-  display: block;
-}
-
-.footer-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 3rem;
-  padding-top: 3rem;
-}
-
-.footer-brand {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  font-weight: 900;
-  background: linear-gradient(135deg, var(--gold), #fff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 1rem;
-  letter-spacing: 0.2em;
-}
-
-.footer-description {
-  color: rgba(255,255,255,0.5);
-  font-size: 0.9rem;
-  line-height: 1.8;
-}
-
-.footer-links h4 {
-  color: var(--gold);
-  font-size: 0.9rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 1.5rem;
-}
-
-.footer-links a {
-  display: block;
-  color: rgba(255,255,255,0.5);
-  text-decoration: none;
-  font-size: 0.85rem;
-  margin-bottom: 0.8rem;
-  transition: color 0.3s ease, transform 0.3s ease;
-}
-
-.footer-links a:hover {
-  color: var(--gold);
-  transform: translateX(5px);
-}
-
-/* Newsletter */
-.newsletter-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.newsletter-input-wrapper {
-  position: relative;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.newsletter-input {
-  width: 100%;
-  padding: 1rem 1.5rem;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  color: var(--white);
-  font-size: 0.9rem;
-  outline: none;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.newsletter-input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 20px rgba(212,175,55,0.1);
-}
-
-.newsletter-input::placeholder {
-  color: rgba(255,255,255,0.3);
-}
-
-.newsletter-btn {
-  padding: 1rem 2rem;
-  background: var(--gold);
-  border: none;
-  border-radius: 8px;
-  color: var(--black);
-  font-weight: 600;
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.newsletter-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(212,175,55,0.3);
-}
-
-
-/* Social Icons */
-.social-icons {
-  display: flex;
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.social-icon {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255,255,255,0.6);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: all 0.3s ease;
-}
-
-.social-icon:hover {
-  border-color: var(--gold);
-  color: var(--gold);
-  transform: rotate(360deg) scale(1.1);
-  box-shadow: 0 0 20px rgba(212,175,55,0.2);
-}
-
-/* Back to Top */
-.back-to-top {
-  position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  width: 50px;
-  height: 50px;
-  background: var(--gold);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--black);
-  font-size: 1.2rem;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.3s ease;
-  z-index: 100;
-  border: none;
-}
-
-.back-to-top.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.back-to-top:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(212,175,55,0.4);
-}
-
-.back-to-top:hover .rocket {
-  animation: rocketLaunch 0.6s ease;
-}
-
-@keyframes rocketLaunch {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-  100% { transform: translateY(0); }
-}
-
-/* Footer Bottom */
-.footer-bottom {
-  text-align: center;
-  padding-top: 3rem;
-  margin-top: 3rem;
-  border-top: 1px solid var(--glass-border);
-  color: rgba(255,255,255,0.3);
-  font-size: 0.8rem;
-}
-
-/* Particle Background */
-.particle-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.particle-dot {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: rgba(212,175,55,0.3);
-  border-radius: 50%;
-}
-
-
-/* Magnetic Button */
-.magnetic-btn {
-  transition: transform 0.3s ease;
-}
-
-/* Section spacing */
-section {
-  position: relative;
-  z-index: 2;
-}
-
-/* Product icons (emoji placeholders for luxury items) */
-.product-emoji {
-  font-size: 4rem;
-  filter: grayscale(0.3);
-}
-
-/* Spotlight effect on sections */
-.spotlight {
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(212,175,55,0.05), transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-}
-
-/* Animated border for featured products */
-.animated-border {
-  position: relative;
-}
-
-.animated-border::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 22px;
-  background: conic-gradient(from var(--angle, 0deg), transparent, var(--gold), transparent, transparent);
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.animated-border:hover::after {
-  opacity: 1;
-  animation: borderRotate 3s linear infinite;
-}
-
-@keyframes borderRotate {
-  to { --angle: 360deg; }
-}
-
-@property --angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
+/* Responsive */
+@media (max-width: 768px) {
+  #navbar { padding: 1rem 1.5rem; }
+  .nav-links { gap: 1rem; }
+  .nav-links a { font-size: 0.8rem; }
+  .hero h1 { font-size: 2.5rem; }
+  .product-grid { grid-template-columns: 1fr; }
+  .checkout-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .shop-filters { padding: 1.5rem; }
+  .cart-item { flex-direction: column; gap: 1rem; align-items: flex-start; }
+  .cart-page, .checkout-page { padding: 2rem 1.5rem; }
 }
 </style>
 </head>
+
 <body>
+<div id="scroll-progress"></div>
 
-
-<!-- Custom Cursor -->
-<div class="custom-cursor" id="cursor"></div>
-<div class="cursor-dot" id="cursorDot"></div>
-
-<!-- Scroll Progress -->
-<div class="scroll-progress" id="scrollProgress"></div>
-
-<!-- Particle Background -->
-<div class="particle-container" id="particleContainer"></div>
-
-<!-- Intro Screen -->
-<div class="intro-screen" id="introScreen">
-  <div class="intro-particles" id="introParticles"></div>
-  <div class="ripple-container">
-    <div class="ripple" id="ripple1"></div>
-    <div class="ripple" id="ripple2"></div>
-    <div class="ripple" id="ripple3"></div>
-  </div>
-  <div class="intro-text" id="introText">
-    <span class="intro-letter">L</span>
-    <span class="intro-letter">U</span>
-    <span class="intro-letter">E</span>
-    <span class="intro-letter">X</span>
+<!-- Intro Animation -->
+<div id="intro">
+  <div id="intro-text">
+    <span class="letter">L</span>
+    <span class="letter">U</span>
+    <span class="letter">E</span>
+    <span class="letter">X</span>
   </div>
 </div>
 
 <!-- Navigation -->
-<nav class="navbar" id="navbar">
+<nav id="navbar">
   <div class="nav-logo">LUEX</div>
-  <ul class="nav-links">
-    <li><a href="#hero" class="magnetic-btn">Home</a></li>
-    <li><a href="#products" class="magnetic-btn">Collection</a></li>
-    <li><a href="#about" class="magnetic-btn">About</a></li>
-    <li><a href="#contact" class="magnetic-btn">Contact</a></li>
-  </ul>
-  <div class="nav-cart magnetic-btn" id="navCart">
-    <svg class="cart-icon" viewBox="0 0 24 24" stroke-width="1.5">
-      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-      <line x1="3" y1="6" x2="21" y2="6"/>
-      <path d="M16 10a4 4 0 01-8 0"/>
-    </svg>
-    <span class="cart-badge" id="cartBadge">0</span>
-  </div>
-  <div class="hamburger" id="hamburger">
-    <span></span>
-    <span></span>
-    <span></span>
+  <div class="nav-links">
+    <a href="#" data-page="home" class="active">Home</a>
+    <a href="#" data-page="shop">Shop</a>
+    <a href="#" data-page="cart" class="cart-link">Cart <span class="cart-badge" id="cart-badge">0</span></a>
+    <a href="#" data-page="login">Login</a>
   </div>
 </nav>
 
-
-<!-- Hero Section -->
-<section class="hero" id="hero">
-  <div class="hero-bg" id="heroBg"></div>
-  <div class="glass-orb glass-orb-1"></div>
-  <div class="glass-orb glass-orb-2"></div>
-  <div class="floating-cards" id="floatingCards">
-    <div class="floating-card">&#9733; Premium</div>
-    <div class="floating-card">&#9830; Exclusive</div>
-    <div class="floating-card">&#9827; Limited</div>
-    <div class="floating-card">&#9829; Luxury</div>
+<!-- HOME PAGE -->
+<section id="page-home" class="page active">
+  <div class="hero">
+    <h1>Discover Luxury</h1>
+    <p>Curated collections of the world's finest timepieces, fashion, and accessories for the discerning individual.</p>
+    <button class="btn-primary" onclick="navigateTo('shop')">Explore Collection</button>
+    <div class="scroll-indicator">&#8595;</div>
   </div>
-  <div class="hero-content">
-    <h1 class="hero-headline">Discover Luxury</h1>
-    <p class="hero-subtitle">Experience the finest collection of handcrafted luxury goods, designed for those who appreciate the art of elegance.</p>
-    <a href="#products" class="hero-cta magnetic-btn">Explore Collection</a>
-  </div>
-  <div class="scroll-indicator">
-    <span>Scroll</span>
-    <div class="scroll-arrow"></div>
+  <div class="featured">
+    <h2>Featured Collection</h2>
+    <p class="subtitle">Handpicked pieces from our latest arrivals</p>
+    <div class="product-grid" id="featured-grid"></div>
   </div>
 </section>
 
-<!-- Parallax Quote Section -->
-<section class="parallax-section" id="parallaxSection">
-  <div class="parallax-bg-element" id="parallaxBg">LUXURY</div>
-  <div class="parallax-text" id="parallaxText">Where Elegance Meets Innovation</div>
+<!-- SHOP PAGE -->
+<section id="page-shop" class="page shop-page">
+  <div class="shop-filters">
+    <select id="filter-category">
+      <option value="all">All Categories</option>
+      <option value="Watches">Watches</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Jewelry">Jewelry</option>
+      <option value="Fragrances">Fragrances</option>
+    </select>
+    <select id="filter-price">
+      <option value="all">All Prices</option>
+      <option value="0-1000">Under $1,000</option>
+      <option value="1000-3000">$1,000 - $3,000</option>
+      <option value="3000-99999">$3,000+</option>
+    </select>
+    <select id="filter-rating">
+      <option value="all">All Ratings</option>
+      <option value="4">4+ Stars</option>
+      <option value="3">3+ Stars</option>
+    </select>
+  </div>
+  <div class="product-grid" id="shop-grid" style="padding: 0 3rem; max-width: 1200px; margin: 0 auto 3rem;"></div>
 </section>
 
-
-<!-- Products Section -->
-<section class="products-section reveal-section" id="products">
-  <div class="spotlight" id="productsSpotlight"></div>
-  <h2 class="section-title">Featured Collection</h2>
-  <p class="section-subtitle">Curated pieces for the distinguished connoisseur</p>
-  <div class="products-grid" id="productsGrid">
-    <div class="product-card animated-border" data-product="1">
-      <div class="product-image">
-        <span class="product-emoji">&#x231A;</span>
-        <div class="skeleton"></div>
-      </div>
-      <h3 class="product-name">Noir Chronograph</h3>
-      <p class="product-category">Luxury Watch</p>
-      <span class="product-price">$2,499</span>
-      <button class="add-to-cart magnetic-btn" data-price="2499">Add to Cart</button>
-    </div>
-    <div class="product-card animated-border" data-product="2">
-      <div class="product-image">
-        <span class="product-emoji">&#x1F457;</span>
-        <div class="skeleton"></div>
-      </div>
-      <h3 class="product-name">Ethereal Silk</h3>
-      <p class="product-category">Designer Dress</p>
-      <span class="product-price">$1,899</span>
-      <button class="add-to-cart magnetic-btn" data-price="1899">Add to Cart</button>
-    </div>
-    <div class="product-card animated-border" data-product="3">
-      <div class="product-image">
-        <span class="product-emoji">&#x1F48D;</span>
-        <div class="skeleton"></div>
-      </div>
-      <h3 class="product-name">Obsidian Crown</h3>
-      <p class="product-category">Diamond Ring</p>
-      <span class="product-price">$4,999</span>
-      <button class="add-to-cart magnetic-btn" data-price="4999">Add to Cart</button>
-    </div>
-    <div class="product-card animated-border" data-product="4">
-      <div class="product-image">
-        <span class="product-emoji">&#x1F45C;</span>
-        <div class="skeleton"></div>
-      </div>
-      <h3 class="product-name">Velvet Horizon</h3>
-      <p class="product-category">Leather Bag</p>
-      <span class="product-price">$3,299</span>
-      <button class="add-to-cart magnetic-btn" data-price="3299">Add to Cart</button>
-    </div>
-    <div class="product-card animated-border" data-product="5">
-      <div class="product-image">
-        <span class="product-emoji">&#x1F9F4;</span>
-        <div class="skeleton"></div>
-      </div>
-      <h3 class="product-name">Aurora Mist</h3>
-      <p class="product-category">Perfume</p>
-      <span class="product-price">$599</span>
-      <button class="add-to-cart magnetic-btn" data-price="599">Add to Cart</button>
-    </div>
-    <div class="product-card animated-border" data-product="6">
-      <div class="product-image">
-        <span class="product-emoji">&#x1F576;</span>
-        <div class="skeleton"></div>
-      </div>
-      <h3 class="product-name">Titan Edge</h3>
-      <p class="product-category">Sunglasses</p>
-      <span class="product-price">$899</span>
-      <button class="add-to-cart magnetic-btn" data-price="899">Add to Cart</button>
+<!-- CART PAGE -->
+<section id="page-cart" class="page">
+  <div class="cart-page">
+    <h2>Shopping Cart</h2>
+    <div id="cart-items"></div>
+    <div id="cart-summary-section" class="cart-summary" style="display:none;">
+      <div class="row"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
+      <div class="row"><span>Shipping</span><span>Free</span></div>
+      <div class="row total"><span>Total</span><span id="cart-total">$0</span></div>
+      <button class="btn-primary btn-checkout" onclick="navigateTo('checkout')">Proceed to Checkout</button>
     </div>
   </div>
 </section>
 
-
-<!-- Footer -->
-<footer class="footer" id="contact">
-  <div class="footer-wave">
-    <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
-      <path fill="#0a0a0a" d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,0 L0,0 Z">
-        <animate attributeName="d" dur="8s" repeatCount="indefinite"
-          values="M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,0 L0,0 Z;
-                  M0,30 C360,0 720,70 1080,30 C1260,10 1380,40 1440,30 L1440,0 L0,0 Z;
-                  M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,0 L0,0 Z"/>
-      </path>
-    </svg>
-  </div>
-  <div class="footer-content">
-    <div>
-      <div class="footer-brand">LUEX</div>
-      <p class="footer-description">Redefining luxury for the modern era. Every piece tells a story of craftsmanship, elegance, and timeless beauty.</p>
-      <div class="social-icons">
-        <a href="#" class="social-icon magnetic-btn">&#x2764;</a>
-        <a href="#" class="social-icon magnetic-btn">&#x2605;</a>
-        <a href="#" class="social-icon magnetic-btn">&#x266B;</a>
-        <a href="#" class="social-icon magnetic-btn">&#x2726;</a>
-      </div>
-    </div>
-    <div class="footer-links">
-      <h4>Quick Links</h4>
-      <a href="#">New Arrivals</a>
-      <a href="#">Best Sellers</a>
-      <a href="#">Sale</a>
-      <a href="#">Gift Cards</a>
-    </div>
-    <div class="footer-links">
-      <h4>Support</h4>
-      <a href="#">Contact Us</a>
-      <a href="#">Shipping Info</a>
-      <a href="#">Returns</a>
-      <a href="#">FAQ</a>
-    </div>
-    <div>
-      <h4 style="color: var(--gold); font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.5rem;">Newsletter</h4>
-      <form class="newsletter-form" onsubmit="return false;">
-        <div class="newsletter-input-wrapper">
-          <input type="email" class="newsletter-input" placeholder="Enter your email">
+<!-- CHECKOUT PAGE -->
+<section id="page-checkout" class="page">
+  <div class="checkout-page">
+    <h2>Checkout</h2>
+    <div id="checkout-content" class="checkout-grid">
+      <div class="checkout-form">
+        <h3>Shipping Address</h3>
+        <div class="form-group"><label>Street Address</label><input type="text" placeholder="123 Luxury Lane"></div>
+        <div class="form-group"><label>City</label><input type="text" placeholder="Beverly Hills"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="form-group"><label>State</label><input type="text" placeholder="CA"></div>
+          <div class="form-group"><label>ZIP Code</label><input type="text" placeholder="90210"></div>
         </div>
-        <button class="newsletter-btn magnetic-btn">Subscribe</button>
-      </form>
+        <div class="form-group"><label>Country</label><input type="text" placeholder="United States"></div>
+      </div>
+      <div class="order-summary-box">
+        <h3>Order Summary</h3>
+        <div id="checkout-items"></div>
+        <div style="border-top:1px solid #222; padding-top:1rem; margin-top:1rem;">
+          <div class="row" style="display:flex; justify-content:space-between; color:#a0a0a0; margin-bottom:0.5rem;"><span>Subtotal</span><span id="checkout-subtotal">$0</span></div>
+          <div class="row" style="display:flex; justify-content:space-between; font-weight:600; font-size:1.1rem;"><span>Total</span><span id="checkout-total">$0</span></div>
+        </div>
+        <button class="btn-pay" onclick="simulatePayment()">Pay with Razorpay</button>
+      </div>
+    </div>
+    <div class="success-msg" id="success-msg">
+      <div class="check">&#10003;</div>
+      <h3>Payment Successful!</h3>
+      <p style="color:#a0a0a0;">Your order has been placed. Thank you for shopping with LUEX.</p>
+      <button class="btn-primary" style="margin-top:2rem;" onclick="resetOrder()">Continue Shopping</button>
     </div>
   </div>
-  <div class="footer-bottom">
-    <p>&copy; 2024 LUEX. All rights reserved. Crafted with passion.</p>
+</section>
+
+<!-- LOGIN PAGE -->
+<section id="page-login" class="page">
+  <div class="login-page">
+    <div class="login-box">
+      <h2>Welcome Back</h2>
+      <p class="sub">Sign in to your LUEX account</p>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Enter your password"></div>
+      <button class="btn-signin">Sign In</button>
+      <p class="switch-text">Don't have an account? <a href="#">Sign Up</a></p>
+    </div>
   </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="wave-separator" viewBox="0 0 1440 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 30V15C240 0 480 0 720 15C960 30 1200 30 1440 15V30H0Z" fill="#0d0d0d"/>
+  </svg>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">LUEX</div>
+      <p>Curating the finest luxury experiences since 2024. Every piece tells a story of craftsmanship and elegance.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <a href="#" onclick="navigateTo('shop')">Watches</a>
+      <a href="#" onclick="navigateTo('shop')">Fashion</a>
+      <a href="#" onclick="navigateTo('shop')">Jewelry</a>
+      <a href="#" onclick="navigateTo('shop')">Fragrances</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Newsletter</h4>
+      <p style="color:#666; font-size:0.85rem; margin-bottom:1rem;">Get exclusive offers and early access.</p>
+      <div class="newsletter-form">
+        <input type="email" placeholder="Your email">
+        <button>Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2024 LUEX. All rights reserved.</div>
 </footer>
 
-<!-- Back to Top -->
-<button class="back-to-top" id="backToTop">
-  <span class="rocket">&#x2191;</span>
-</button>
+<script>
+// Product Data
+const products = [
+  { id: 1, name: 'Noir Chronograph', price: 2499, category: 'Watches', emoji: '&#9201;', rating: 5 },
+  { id: 2, name: 'Ethereal Silk', price: 1899, category: 'Fashion', emoji: '&#128087;', rating: 4 },
+  { id: 3, name: 'Obsidian Crown', price: 4999, category: 'Jewelry', emoji: '&#128142;', rating: 5 },
+  { id: 4, name: 'Velvet Horizon', price: 3299, category: 'Watches', emoji: '&#8986;', rating: 4 },
+  { id: 5, name: 'Aurora Mist', price: 599, category: 'Fragrances', emoji: '&#129526;', rating: 3 },
+  { id: 6, name: 'Titan Edge', price: 899, category: 'Fashion', emoji: '&#128092;', rating: 4 }
+];
 
+let cart = [];
+
+// Navigation
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); });
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const link = document.querySelector(`.nav-links a[data-page="${page}"]`);
+  if (link) link.classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'cart') renderCart();
+  if (page === 'checkout') renderCheckout();
+}
+
+document.querySelectorAll('.nav-links a[data-page]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    navigateTo(link.dataset.page);
+  });
+});
+
+// Scroll effects
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY > 50;
+  document.getElementById('navbar').classList.toggle('scrolled', scrolled);
+  const progress = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('scroll-progress').style.width = progress + '%';
+});
+
+// Render product cards
+function createProductCard(product) {
+  return `<div class="product-card" data-category="${product.category}" data-price="${product.price}" data-rating="${product.rating}">
+    <span class="emoji">${product.emoji}</span>
+    <span class="category-tag">${product.category}</span>
+    <h3>${product.name}</h3>
+    <div class="price">$${product.price.toLocaleString()}</div>
+    <button class="btn-add-cart" onclick="addToCart(${product.id})">Add to Cart</button>
+  </div>`;
+}
+
+function renderShop(filtered) {
+  const items = filtered || products;
+  document.getElementById('shop-grid').innerHTML = items.map(createProductCard).join('');
+}
+
+function renderFeatured() {
+  const featured = products.slice(0, 3);
+  document.getElementById('featured-grid').innerHTML = featured.map(createProductCard).join('');
+}
+</script>
 
 <script>
-// ==========================================
-// LUEX - Immersive Luxury E-Commerce Preview
-// ==========================================
-
-// Global State
-let cartCount = 0;
-let mouseX = 0, mouseY = 0;
-let cursorX = 0, cursorY = 0;
-
-// ==========================================
-// CUSTOM CURSOR
-// ==========================================
-const cursor = document.getElementById('cursor');
-const cursorDot = document.getElementById('cursorDot');
-
-document.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-});
-
-function animateCursor() {
-  cursorX += (mouseX - cursorX) * 0.15;
-  cursorY += (mouseY - cursorY) * 0.15;
-  cursor.style.left = cursorX + 'px';
-  cursor.style.top = cursorY + 'px';
-  cursorDot.style.left = mouseX + 'px';
-  cursorDot.style.top = mouseY + 'px';
-  requestAnimationFrame(animateCursor);
+// Cart Functions
+function addToCart(productId) {
+  const product = products.find(p => p.id === productId);
+  const existing = cart.find(item => item.id === productId);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+  updateCartBadge();
 }
-animateCursor();
 
-// Cursor hover effect on interactive elements
-const interactiveElements = document.querySelectorAll('a, button, .magnetic-btn, .product-card, .nav-cart');
-interactiveElements.forEach(el => {
-  el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
-  el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
-});
+function removeFromCart(productId) {
+  cart = cart.filter(item => item.id !== productId);
+  updateCartBadge();
+  renderCart();
+}
 
+function changeQty(productId, delta) {
+  const item = cart.find(i => i.id === productId);
+  if (item) {
+    item.qty += delta;
+    if (item.qty <= 0) { removeFromCart(productId); return; }
+  }
+  updateCartBadge();
+  renderCart();
+}
 
-// ==========================================
-// MAGNETIC EFFECT
-// ==========================================
-document.querySelectorAll('.magnetic-btn').forEach(btn => {
-  btn.addEventListener('mousemove', (e) => {
-    const rect = btn.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
-  });
-  btn.addEventListener('mouseleave', () => {
-    btn.style.transform = 'translate(0, 0)';
-  });
-});
+function updateCartBadge() {
+  const total = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('cart-badge').textContent = total;
+}
 
-// ==========================================
-// INTRO ANIMATION
-// ==========================================
+function getCartTotal() {
+  return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  const summary = document.getElementById('cart-summary-section');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><div class="empty-icon">&#128722;</div><p>Your cart is empty</p><button class="btn-primary" style="margin-top:1.5rem;" onclick="navigateTo('shop')">Start Shopping</button></div>`;
+    summary.style.display = 'none';
+    return;
+  }
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <span class="emoji">${item.emoji}</span>
+        <div><h4>${item.name}</h4><span class="item-price">$${item.price.toLocaleString()}</span></div>
+      </div>
+      <div class="cart-item-actions">
+        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">&minus;</button>
+        <span class="qty-value">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+        <button class="btn-remove" onclick="removeFromCart(${item.id})">Remove</button>
+      </div>
+    </div>`).join('');
+  const total = getCartTotal();
+  document.getElementById('cart-subtotal').textContent = '$' + total.toLocaleString();
+  document.getElementById('cart-total').textContent = '$' + total.toLocaleString();
+  summary.style.display = 'block';
+}
+
+// Checkout
+function renderCheckout() {
+  const container = document.getElementById('checkout-items');
+  container.innerHTML = cart.map(item => `<div style="display:flex;justify-content:space-between;margin-bottom:0.75rem;font-size:0.9rem;"><span style="color:#a0a0a0;">${item.name} x${item.qty}</span><span>$${(item.price * item.qty).toLocaleString()}</span></div>`).join('');
+  const total = getCartTotal();
+  document.getElementById('checkout-subtotal').textContent = '$' + total.toLocaleString();
+  document.getElementById('checkout-total').textContent = '$' + total.toLocaleString();
+}
+
+function simulatePayment() {
+  document.getElementById('checkout-content').style.display = 'none';
+  document.getElementById('success-msg').style.display = 'block';
+  cart = [];
+  updateCartBadge();
+}
+
+function resetOrder() {
+  document.getElementById('checkout-content').style.display = 'grid';
+  document.getElementById('success-msg').style.display = 'none';
+  navigateTo('home');
+}
+</script>
+
+<script>
+// Shop Filters
+document.getElementById('filter-category').addEventListener('change', applyFilters);
+document.getElementById('filter-price').addEventListener('change', applyFilters);
+document.getElementById('filter-rating').addEventListener('change', applyFilters);
+
+function applyFilters() {
+  const cat = document.getElementById('filter-category').value;
+  const price = document.getElementById('filter-price').value;
+  const rating = document.getElementById('filter-rating').value;
+  let filtered = products;
+  if (cat !== 'all') filtered = filtered.filter(p => p.category === cat);
+  if (price !== 'all') {
+    const [min, max] = price.split('-').map(Number);
+    filtered = filtered.filter(p => p.price >= min && p.price <= max);
+  }
+  if (rating !== 'all') filtered = filtered.filter(p => p.rating >= Number(rating));
+  renderShop(filtered);
+}
+
+// Intro Animation
 function playIntro() {
-  const introScreen = document.getElementById('introScreen');
-  const letters = document.querySelectorAll('.intro-letter');
-  const particles = document.getElementById('introParticles');
-
-  // Create intro particles
-  for (let i = 0; i < 60; i++) {
-    const particle = document.createElement('div');
-    particle.className = 'intro-particle';
-    particle.style.left = Math.random() * 100 + '%';
-    particle.style.top = Math.random() * 100 + '%';
-    particles.appendChild(particle);
-  }
-
-  const introParticles = document.querySelectorAll('.intro-particle');
-
-  // Animate ripples
-  const ripples = [document.getElementById('ripple1'), document.getElementById('ripple2'), document.getElementById('ripple3')];
-  ripples.forEach((ripple, i) => {
-    gsap.to(ripple, {
-      width: 400,
-      height: 400,
-      opacity: 0.5,
-      duration: 2,
-      delay: i * 0.4,
-      repeat: -1,
-      ease: 'power1.out',
-      onUpdate: function() {
-        if (this.progress() > 0.7) {
-          gsap.to(ripple, { opacity: 0, duration: 0.5 });
-        }
-      }
-    });
-    gsap.to(ripple, {
-      opacity: 0,
-      duration: 1,
-      delay: i * 0.4 + 1.5,
-      repeat: -1
-    });
-  });
-
-  // Animate particles flying
-  introParticles.forEach((p, i) => {
-    const angle = Math.random() * Math.PI * 2;
-    const distance = 200 + Math.random() * 300;
-    gsap.to(p, {
-      opacity: 1,
-      x: Math.cos(angle) * distance,
-      y: Math.sin(angle) * distance,
-      duration: 1.5 + Math.random(),
-      delay: 0.5 + Math.random() * 0.8,
-      ease: 'power2.out'
-    });
-    gsap.to(p, {
-      opacity: 0,
-      duration: 0.5,
-      delay: 2 + Math.random() * 0.5
-    });
-  });
-
-  // Animate letters
+  const letters = document.querySelectorAll('#intro .letter');
+  const tl = gsap.timeline();
   letters.forEach((letter, i) => {
-    gsap.to(letter, {
-      opacity: 1,
-      y: 0,
-      filter: 'blur(0px)',
-      duration: 0.8,
-      delay: 0.5 + i * 0.2,
-      ease: 'power3.out'
-    });
+    tl.to(letter, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, i * 0.2);
   });
-
-  // Fade out intro
-  gsap.to(introScreen, {
-    opacity: 0,
-    duration: 1,
-    delay: 3.5,
-    ease: 'power2.inOut',
-    onComplete: () => {
-      introScreen.style.display = 'none';
-      document.body.style.overflow = 'auto';
-      animateHeroContent();
-    }
-  });
+  tl.to('#intro', { opacity: 0, duration: 0.6, delay: 1.2, ease: 'power2.inOut', onComplete: () => {
+    document.getElementById('intro').style.display = 'none';
+  }});
 }
 
-
-// ==========================================
-// HERO ANIMATIONS
-// ==========================================
-function animateHeroContent() {
-  gsap.from('.hero-headline', {
-    opacity: 0,
-    y: 50,
-    duration: 1,
-    ease: 'power3.out'
-  });
-  gsap.from('.hero-subtitle', {
-    opacity: 0,
-    y: 30,
-    duration: 1,
-    delay: 0.3,
-    ease: 'power3.out'
-  });
-  gsap.from('.hero-cta', {
-    opacity: 0,
-    y: 20,
-    duration: 1,
-    delay: 0.6,
-    ease: 'power3.out'
-  });
-  gsap.from('.floating-card', {
-    opacity: 0,
-    scale: 0.5,
-    stagger: 0.2,
-    duration: 1,
-    delay: 0.4,
-    ease: 'back.out(1.7)'
-  });
-}
-
-// Floating cards 3D tilt on mouse move
-const floatingCards = document.querySelectorAll('.floating-card');
-document.addEventListener('mousemove', (e) => {
-  const cx = window.innerWidth / 2;
-  const cy = window.innerHeight / 2;
-  const dx = (e.clientX - cx) / cx;
-  const dy = (e.clientY - cy) / cy;
-
-  floatingCards.forEach((card, i) => {
-    const speed = (i + 1) * 0.5;
-    const rotateX = dy * 10 * speed;
-    const rotateY = dx * 10 * speed;
-    const translateX = dx * 20 * speed;
-    const translateY = dy * 15 * speed;
-    card.style.transform = `translate(${translateX}px, ${translateY}px) rotateX(${-rotateX}deg) rotateY(${rotateY}deg)`;
-  });
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  renderFeatured();
+  renderShop();
+  playIntro();
+  gsap.set('#intro .letter', { opacity: 0, y: 30 });
 });
-
-// Parallax hero background
-window.addEventListener('scroll', () => {
-  const scrollY = window.pageYOffset;
-  const heroBg = document.getElementById('heroBg');
-  if (heroBg) {
-    heroBg.style.transform = `translateY(${scrollY * 0.5}px)`;
-  }
-});
-
-
-// ==========================================
-// SCROLL EFFECTS & NAVIGATION
-// ==========================================
-const navbar = document.getElementById('navbar');
-const scrollProgress = document.getElementById('scrollProgress');
-const backToTop = document.getElementById('backToTop');
-
-window.addEventListener('scroll', () => {
-  const scrollY = window.pageYOffset;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  const scrollPercent = (scrollY / docHeight) * 100;
-
-  // Progress bar
-  scrollProgress.style.width = scrollPercent + '%';
-
-  // Navbar glassmorphism on scroll
-  if (scrollY > 50) {
-    navbar.classList.add('scrolled');
-  } else {
-    navbar.classList.remove('scrolled');
-  }
-
-  // Back to top button
-  if (scrollY > 500) {
-    backToTop.classList.add('visible');
-  } else {
-    backToTop.classList.remove('visible');
-  }
-});
-
-// Back to top click
-backToTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-// ==========================================
-// PRODUCT CARDS - 3D TILT EFFECT
-// ==========================================
-const productCards = document.querySelectorAll('.product-card');
-
-productCards.forEach(card => {
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateX = (y - centerY) / 15;
-    const rotateY = (centerX - x) / 15;
-
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-    card.style.setProperty('--mouse-x', (x / rect.width * 100) + '%');
-    card.style.setProperty('--mouse-y', (y / rect.height * 100) + '%');
-  });
-
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
-  });
-});
-
-
-// ==========================================
-// ADD TO CART WITH RIPPLE EFFECT
-// ==========================================
-const cartBadge = document.getElementById('cartBadge');
-
-document.querySelectorAll('.add-to-cart').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    // Ripple effect
-    const rect = btn.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple-effect';
-    ripple.style.left = (e.clientX - rect.left) + 'px';
-    ripple.style.top = (e.clientY - rect.top) + 'px';
-    btn.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
-
-    // Add to cart logic
-    cartCount++;
-    cartBadge.textContent = cartCount;
-    cartBadge.classList.add('show');
-    cartBadge.classList.remove('bounce');
-    void cartBadge.offsetWidth; // force reflow
-    cartBadge.classList.add('bounce');
-
-    // Button state change
-    btn.classList.add('added');
-    btn.textContent = 'Added ✓';
-    setTimeout(() => {
-      btn.classList.remove('added');
-      btn.textContent = 'Add to Cart';
-    }, 2000);
-  });
-});
-
-// ==========================================
-// GSAP SCROLL TRIGGER ANIMATIONS
-// ==========================================
-gsap.registerPlugin(ScrollTrigger);
-
-// Section title animations
-gsap.to('.section-title', {
-  opacity: 1,
-  y: 0,
-  duration: 1,
-  scrollTrigger: {
-    trigger: '.section-title',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-gsap.to('.section-subtitle', {
-  opacity: 1,
-  y: 0,
-  duration: 1,
-  delay: 0.2,
-  scrollTrigger: {
-    trigger: '.section-subtitle',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// Stagger product cards on scroll
-productCards.forEach((card, i) => {
-  gsap.to(card, {
-    opacity: 1,
-    y: 0,
-    duration: 0.8,
-    delay: i * 0.15,
-    scrollTrigger: {
-      trigger: card,
-      start: 'top 85%',
-      toggleActions: 'play none none none'
-    }
-  });
-});
-
-
-// ==========================================
-// PARALLAX TEXT - CHAR SPLIT ANIMATION
-// ==========================================
-const parallaxTextEl = document.getElementById('parallaxText');
-const textContent = parallaxTextEl.textContent;
-parallaxTextEl.innerHTML = '';
-textContent.split('').forEach(char => {
-  const span = document.createElement('span');
-  span.className = 'char';
-  span.textContent = char === ' ' ? '\u00A0' : char;
-  parallaxTextEl.appendChild(span);
-});
-
-const chars = parallaxTextEl.querySelectorAll('.char');
-gsap.to(chars, {
-  opacity: 1,
-  y: 0,
-  rotateX: 0,
-  stagger: 0.03,
-  duration: 0.8,
-  ease: 'power3.out',
-  scrollTrigger: {
-    trigger: '#parallaxSection',
-    start: 'top 70%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// Parallax background text
-gsap.to('#parallaxBg', {
-  x: -200,
-  scrollTrigger: {
-    trigger: '#parallaxSection',
-    start: 'top bottom',
-    end: 'bottom top',
-    scrub: 1
-  }
-});
-
-// ==========================================
-// REVEAL SECTION (CLIP-PATH)
-// ==========================================
-const revealSections = document.querySelectorAll('.reveal-section');
-revealSections.forEach(section => {
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top 80%',
-    onEnter: () => section.classList.add('revealed')
-  });
-});
-
-
-// ==========================================
-// PARTICLE BACKGROUND
-// ==========================================
-function createParticles() {
-  const container = document.getElementById('particleContainer');
-  const particleCount = 40;
-
-  for (let i = 0; i < particleCount; i++) {
-    const dot = document.createElement('div');
-    dot.className = 'particle-dot';
-    dot.style.left = Math.random() * 100 + '%';
-    dot.style.top = Math.random() * 100 + '%';
-    dot.style.opacity = Math.random() * 0.5 + 0.1;
-    dot.style.width = (Math.random() * 3 + 1) + 'px';
-    dot.style.height = dot.style.width;
-    container.appendChild(dot);
-
-    // Floating animation
-    gsap.to(dot, {
-      y: -100 - Math.random() * 200,
-      x: (Math.random() - 0.5) * 100,
-      opacity: 0,
-      duration: 5 + Math.random() * 10,
-      repeat: -1,
-      delay: Math.random() * 5,
-      ease: 'none',
-      onRepeat: function() {
-        gsap.set(dot, {
-          y: 0,
-          x: 0,
-          opacity: Math.random() * 0.5 + 0.1,
-          left: Math.random() * 100 + '%',
-          top: Math.random() * 100 + '%'
-        });
-      }
-    });
-  }
-}
-createParticles();
-
-// ==========================================
-// SPOTLIGHT FOLLOW MOUSE IN PRODUCTS SECTION
-// ==========================================
-const productsSection = document.getElementById('products');
-const spotlight = document.getElementById('productsSpotlight');
-
-productsSection.addEventListener('mousemove', (e) => {
-  const rect = productsSection.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  spotlight.style.left = x + 'px';
-  spotlight.style.top = y + 'px';
-});
-
-
-// ==========================================
-// HAMBURGER MENU (MOBILE)
-// ==========================================
-const hamburger = document.getElementById('hamburger');
-let menuOpen = false;
-
-hamburger.addEventListener('click', () => {
-  menuOpen = !menuOpen;
-  const spans = hamburger.querySelectorAll('span');
-  if (menuOpen) {
-    spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-    spans[1].style.opacity = '0';
-    spans[2].style.transform = 'rotate(-45deg) translate(7px, -6px)';
-  } else {
-    spans[0].style.transform = 'none';
-    spans[1].style.opacity = '1';
-    spans[2].style.transform = 'none';
-  }
-});
-
-// ==========================================
-// NEWSLETTER FORM INTERACTION
-// ==========================================
-const newsletterInput = document.querySelector('.newsletter-input');
-const newsletterBtn = document.querySelector('.newsletter-btn');
-
-newsletterBtn.addEventListener('click', () => {
-  if (newsletterInput.value.includes('@')) {
-    newsletterBtn.textContent = 'Subscribed ✓';
-    newsletterBtn.style.background = '#27ae60';
-    newsletterInput.value = '';
-    setTimeout(() => {
-      newsletterBtn.textContent = 'Subscribe';
-      newsletterBtn.style.background = 'var(--gold)';
-    }, 3000);
-  }
-});
-
-// ==========================================
-// SKELETON LOADING SIMULATION
-// ==========================================
-setTimeout(() => {
-  document.querySelectorAll('.skeleton').forEach(sk => {
-    gsap.to(sk, { opacity: 0, duration: 0.5 });
-  });
-}, 4500);
-
-
-// ==========================================
-// SMOOTH SCROLL FOR NAV LINKS
-// ==========================================
-document.querySelectorAll('.nav-links a, .hero-cta').forEach(link => {
-  link.addEventListener('click', (e) => {
-    const href = link.getAttribute('href');
-    if (href && href.startsWith('#')) {
-      e.preventDefault();
-      const target = document.querySelector(href);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-  });
-});
-
-// ==========================================
-// FOOTER LINK ANIMATIONS ON SCROLL
-// ==========================================
-gsap.from('.footer-content > div', {
-  opacity: 0,
-  y: 40,
-  stagger: 0.2,
-  duration: 0.8,
-  scrollTrigger: {
-    trigger: '.footer',
-    start: 'top 80%',
-    toggleActions: 'play none none none'
-  }
-});
-
-// ==========================================
-// INITIALIZE
-// ==========================================
-document.body.style.overflow = 'hidden';
-playIntro();
-
-// Preload safety - ensure intro clears even if GSAP fails
-setTimeout(() => {
-  const intro = document.getElementById('introScreen');
-  if (intro && intro.style.display !== 'none') {
-    intro.style.display = 'none';
-    document.body.style.overflow = 'auto';
-  }
-}, 6000);
 </script>
 </body>
 </html>
